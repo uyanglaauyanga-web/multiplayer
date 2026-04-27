@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Multiplayer Poker</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+body {
+  text-align: center;
+  font-family: Arial;
+  background: #1b5e20;
+  color: white;
+}
+
+.card {
+  display: inline-block;
+  background: white;
+  color: black;
+  padding: 20px;
+  margin: 10px;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🃏 Multiplayer Poker</h1>
+
+<input id="name" placeholder="Нэрээ бич">
+<button onclick="joinGame()">Join</button>
+
+<div id="game" style="display:none;">
+  <h2 id="playerName"></h2>
+  <button onclick="deal()">Deal</button>
+  <div id="cards"></div>
+</div>
+
+<script>
+// 🔴 ЭНД ӨӨРИЙН FIREBASE CONFIG ХИЙ
+const firebaseConfig = {
+  apiKey: "PASTE",
+  authDomain: "PASTE",
+  databaseURL: "PASTE",
+  projectId: "PASTE",
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let player = "";
+
+function joinGame() {
+  player = document.getElementById("name").value;
+
+  if (!player) return alert("Нэрээ бич!");
+
+  document.getElementById("playerName").innerText = player;
+  document.getElementById("game").style.display = "block";
+
+  db.ref("players/" + player).set(true);
+}
+
+function getCard() {
+  const suits = ["♠","♥","♦","♣"];
+  const values = ["A","K","Q","J","10","9"];
+  return values[Math.floor(Math.random()*values.length)] +
+         suits[Math.floor(Math.random()*suits.length)];
+}
+
+function deal() {
+  let cards = [];
+  for (let i=0;i<5;i++) {
+    cards.push(getCard());
+  }
+
+  db.ref("game/hand").set(cards);
+}
+
+// 🔥 REALTIME UPDATE
+db.ref("game/hand").on("value", (snap) => {
+  let data = snap.val();
+  if (!data) return;
+
+  let container = document.getElementById("cards");
+  container.innerHTML = "";
+
+  data.forEach(c => {
+    let div = document.createElement("div");
+    div.className = "card";
+    div.innerText = c;
+    container.appendChild(div);
+  });
+});
+</script>
+
+</body>
+</html>
